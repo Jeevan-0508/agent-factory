@@ -1,15 +1,37 @@
-# AGENT//FACTORY
-
-**100 Agent Identities. Eight Universes. One Governed Execution Engine.**
-
-🚀 **[LAUNCH LIVE DASHBOARD](https://jeevan-0508.github.io/agent-factory/)**<br>
-📖 **[DOCUMENTATION](docs/role-catalog.md)**<br>
-🏗️ **[ARCHITECTURE](docs/architecture.md)**<br>
-🛡️ **[SECURITY & GOVERNANCE](docs/security-model.md)**
+# Agent Factory
 
 [![CI](https://github.com/Jeevan-0508/agent-factory/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/Jeevan-0508/agent-factory/actions/workflows/validate.yml) [![Pages](https://github.com/Jeevan-0508/agent-factory/actions/workflows/pages.yml/badge.svg?branch=main)](https://github.com/Jeevan-0508/agent-factory/actions/workflows/pages.yml) [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-AGENT//FACTORY is an evidence-constrained catalog and local-first orchestration workspace for 100 specialist roles. The names are mythic navigation labels — `zeus-risk-manager`, `shiva-erm-manager`, `vishnu-solution-architect`, and `horus-hr-manager` — while each capability is defined by an explicit job contract, prompt, boundary, deliverable, and runtime status.
+Agent Factory is an evidence-constrained catalog and local-first orchestration workspace for 100 specialist roles. The role names are navigation labels — `zeus-risk-manager`, `shiva-erm-manager`, `vishnu-solution-architect`, and `horus-hr-manager` — while each capability is defined by an explicit job contract, prompt, boundary, deliverable, and runtime status.
+
+## Start with the execution boundary
+
+The public [GitHub Pages dashboard](https://jeevan-0508.github.io/agent-factory/) is a static showcase. It does not execute agents, call providers, expose SQLite, or display private runtime telemetry. The local loopback runtime is the execution plane: it keeps authorization, approval, budgets, tool allowlists, cancellation, recovery, and audit evidence on the operator's machine.
+
+The default provider is `deterministic-local`: it makes no network calls and needs no provider credentials. Real Codex or Paperclip execution is not enabled by default. See the [installation guide](docs/installation.md), [runtime API](docs/runtime-api.md), and [security model](docs/security-model.md) for the detailed boundaries.
+
+## Minimal approval-gated path
+
+From the repository root:
+
+```text
+npm install
+npm run start:local
+```
+
+Open `http://127.0.0.1:8787/dashboard/`, establish the local session, and select **Execution console**. Create a deterministic local task or bounded workflow, then follow the approval path:
+
+```text
+DRAFT → VALIDATED → AWAITING_APPROVAL → APPROVED → RUNNING → terminal
+```
+
+The corresponding task API sequence is `POST /api/v1/tasks`, `POST /api/v1/tasks/:id/validate`, `POST /api/v1/tasks/:id/request-approval`, `POST /api/v1/tasks/:id/approve`, and `POST /api/v1/tasks/:id/execute`. Inspect `GET /api/v1/tasks/:id/events` for persisted audit evidence. The approval binds to an immutable plan hash; client requests cannot supply their own execution grants.
+
+## Optional Paperclip bridge
+
+Paperclip is an optional, server-side bridge and is disabled unless it is explicitly configured. When enabled, the current bridge is read-only: it supports authenticated health and discovery of the bound company, agents, dashboard, and cost summary. It does not create tasks, cancel work, or execute arbitrary provider operations. The local runtime remains the execution authority, and the bridge is not required for the approval-gated path above. See [provider adapters](docs/provider-adapters.md) for the exact configuration and route boundary.
+
+**[Documentation](docs/role-catalog.md)** · **[Architecture](docs/architecture.md)** · **[Security & governance](docs/security-model.md)**
 
 ## The public dashboard
 
@@ -121,7 +143,7 @@ Try the [independent reproduction challenge](docs/COMMUNITY_TESTING.md) and shar
 
 ## License
 
-AGENT//FACTORY is released under the [Apache License 2.0](LICENSE).
+Agent Factory is released under the [Apache License 2.0](LICENSE).
 
 You may use, study, modify, and distribute the project — including in commercial products — provided that you preserve the license and attribution notices, document substantial changes, and comply with the license’s patent and redistribution terms. The license includes an express patent grant and a clear no-warranty boundary.
 
