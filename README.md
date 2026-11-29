@@ -115,6 +115,10 @@ For the local runtime, run `npm run start:local` and open `http://127.0.0.1:8787
 - [V5 integration assessment](docs/v5-integration-assessment.md) · [V5 architecture decision](docs/v5-architecture-decision.md) · [V5 threat model](docs/v5-threat-model.md)
 - [Visual comparison](docs/visual-comparison-v4.md) · [Execution adapter investigation](docs/v5-execution-adapter.md)
 
+## Community testing
+
+Try the [independent reproduction challenge](docs/COMMUNITY_TESTING.md) and share reproducible results, including failures. Contributions and technical criticism are welcome.
+
 ## License
 
 AGENT//FACTORY is released under the [Apache License 2.0](LICENSE).
