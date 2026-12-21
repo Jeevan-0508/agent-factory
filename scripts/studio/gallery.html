@@ -1,0 +1,70 @@
+<p>Wallpaper gallery · Copies stay in this browser profile. Clearing site data removes them. Keep your originals.</p>
+<nav><button class="primary" id="add">＋ Add pictures</button><input hidden type="file" id="files" multiple accept="image/png,image/jpeg,image/webp"><input id="search" type="search" placeholder="Search names or tags" aria-label="Search"><button id="fav" aria-pressed="false">♥ Favorites</button><select id="sort" aria-label="Sort"><option value="date">Newest first</option><option value="name">Name A–Z</option><option value="size">Largest file</option><option value="pixels">Highest resolution</option></select><label>Tiles <input type="range" id="tiles" min="150" max="450" value="@size"></label></nav>
+<output id="count"></output> <output id="note" role="status"></output><div id="empty"><h2>Make this space yours.</h2><p>Choose JPEG, PNG or WebP images up to 20 MB each. Select a picture to fill the screen.</p></div><main id="grid"></main>
+<dialog id="view"><img id="large" alt="Selected wallpaper"><button id="close">Close preview</button></dialog>
+<script>
+let db, rows=[], favorites=false
+const openDB=indexedDB.open('factory-gallery-v1',1)
+$('add').disabled=true
+openDB.onupgradeneeded=()=>openDB.result.createObjectStore('pictures',{keyPath:'id'})
+openDB.onerror=()=>$('note').textContent='Browser storage unavailable.'
+openDB.onsuccess=()=>{
+ db=openDB.result
+ const q=db.transaction('pictures').objectStore('pictures').getAll()
+ q.onsuccess=()=>{rows=q.result.map(r=>({...r,url:URL.createObjectURL(r.file)}));draw();$('add').disabled=false}
+}
+function save(row,remove=false){
+ return new Promise((ok,fail)=>{
+ const tx=db.transaction('pictures','readwrite'), store=tx.objectStore('pictures')
+ const {url,...data}=row
+ if(remove)store.delete(row.id);else store.put(data)
+ tx.oncomplete=ok;tx.onabort=()=>fail(Error('Storage failed'))
+ })
+}
+$('add').onclick=()=>$('files').click()
+$('files').onchange=async e=>{
+ $('add').disabled=true
+ let skipped=0
+ for(const file of Array.from(e.target.files)){
+ try{
+ if(!['image/jpeg','image/webp','image/png'].includes(file.type)||file.size>20000000)throw Error()
+ const img=await createImageBitmap(file)
+ const row={file,id:crypto.randomUUID(),date:Date.now(),name:file.name,size:file.size,pixels:img.width*img.height,dimensions:img.width+' × '+img.height,tags:'',star:false}
+ img.close()
+ await save(row);rows.push({...row,url:URL.createObjectURL(file)})
+ }catch{skipped++}
+ }
+ $('note').textContent=skipped?skipped+' skipped. Check format, size or storage.':''
+ e.target.value='';$('add').disabled=false;draw()
+}
+async function update(row,change){
+ try{await save({...row,...change});Object.assign(row,change);draw()}
+ catch{$('note').textContent='Change could not be saved.'}
+}
+function draw(){
+ const key=$('sort').value, term=$('search').value.toLowerCase()
+ const items=rows.filter(r=>(!favorites||r.star)&&(r.name+' '+r.tags).toLowerCase().includes(term)).sort((a,b)=>key==='name'?a.name.localeCompare(b.name):b[key]-a[key])
+ $('count').textContent=items.length+' of '+rows.length+' pictures'
+ $('empty').hidden=rows.length>0
+ $('grid').replaceChildren()
+ for(const r of items){
+ const card=el('article'),img=el('img'),tags=el('input'),controls=el('section')
+ img.src=r.url;img.alt=r.name;img.loading='lazy'
+ const preview=button('',()=>{$('large').src=r.url;$('view').showModal()})
+ preview.style.cssText='width:100%;padding:0;border:0;background:none'
+ preview.append(img)
+ tags.value=r.tags;tags.placeholder='Add tags';tags.maxLength=180;tags.setAttribute('aria-label','Tags')
+ tags.onchange=()=>update(r,{tags:tags.value})
+ controls.append(button(r.star?'♥ Saved':'♡ Favorite',()=>update(r,{star:!r.star})),button('Remove',async()=>{
+ if(!confirm('Remove this gallery copy? The original stays on disk.'))return
+ try{await save(r,true);rows=rows.filter(x=>x!==r);URL.revokeObjectURL(r.url);draw()}catch{$('note').textContent='Could not remove copy.'}
+ }))
+ card.append(preview,el('b',r.name),el('p',r.dimensions+' · '+Math.ceil(r.size/1024)+' KB'),tags,controls)
+ $('grid').append(card)
+ }
+}
+$('search').oninput=$('sort').onchange=draw
+$('fav').onclick=()=>{favorites=!favorites;$('fav').setAttribute('aria-pressed',favorites);draw()}
+$('tiles').oninput=e=>document.body.style.setProperty('--s',e.target.value+'px')
+$('close').onclick=()=>$('view').close()
+</script>
