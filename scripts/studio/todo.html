@@ -1,0 +1,17 @@
+<p>Tasks saved in this browser</p><nav><input id="task" placeholder="What needs doing?" maxlength="200"><button class="primary" id="add">Add task</button></nav><main id="list"></main>
+<script>
+let tasks=JSON.parse(localStorage.getItem('factory-tasks')||'[]'),editing=null
+function draw(){
+ $('list').replaceChildren()
+ for(const t of tasks){
+ const card=el('article'),actions=el('section')
+ actions.append(button(t.done?'Reopen':'Finish',()=>{t.done=!t.done;save()}),button('Edit',()=>{editing=t;$('task').value=t.name;$('add').textContent='Save';$('task').focus()}),button('Delete',()=>{tasks=tasks.filter(x=>x!==t);if(editing===t)reset();save()}))
+ card.append(el(t.done?'s':'b',t.name),actions);$('list').append(card)
+ }
+}
+function reset(){editing=null;$('task').value='';$('add').textContent='Add task'}
+function save(){localStorage.setItem('factory-tasks',JSON.stringify(tasks));draw()}
+$('task').onkeydown=e=>{if(e.key==='Enter')$('add').click()}
+$('add').onclick=()=>{const name=$('task').value.trim();if(!name)return;if(editing)editing.name=name;else tasks.push({name,done:false});reset();save()}
+draw()
+</script>
